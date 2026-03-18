@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Тест: What/Where/When/How/Who (to be, Present Simple)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --text:#e9eefc;
+      --muted:#a9b3d1;
+      --line:#243155;
+      --accent:#6aa6ff;
+      --ok:#2ecc71;
+      --bad:#ff5c7a;
+      --warn:#ffcc66;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, #172449 0%, var(--bg) 60%);
+      color:var(--text);
+      line-height:1.45;
+    }
+    .wrap{
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 16px 48px;
+    }
+    header{
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      backdrop-filter: blur(6px);
+    }
+    h1{
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    p{margin: 6px 0; color: var(--muted)}
+    .card{
+      margin-top: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    form{margin-top: 8px}
+    .q{
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      padding: 12px 10px;
+      border-top: 1px dashed rgba(255,255,255,0.08);
+    }
+    .q:first-child{border-top: none}
+    .num{
+      width: 28px;
+      flex: 0 0 28px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .text{
+      flex: 1 1 auto;
+      display:flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select{
+      background: #0e1730;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      outline: none;
+      min-width: 120px;
+    }
+    select:focus{border-color: var(--accent)}
+    .suffix{
+      color: var(--text);
+    }
+    .hint{
+      margin-left: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items:center;
+    }
+    button{
+      border: 1px solid var(--line);
+      background: #0e1730;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform .04s ease, border-color .15s ease;
+    }
+    button:hover{border-color: rgba(106,166,255,0.7)}
+    button:active{transform: translateY(1px)}
+    .primary{
+      background: linear-gradient(180deg, rgba(106,166,255,0.18), rgba(106,166,255,0.05));
+      border-color: rgba(106,166,255,0.55);
+    }
+    .result{
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .badge{
+      display:inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      margin-left: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q.ok{
+      background: rgba(46,204,113,0.06);
+      border-radius: 12px;
+    }
+    .q.bad{
+      background: rgba(255,92,122,0.06);
+      border-radius: 12px;
+    }
+    .q .feedback{
+      display:none;
+      width:100%;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q.ok .feedback{display:block; color: rgba(46,204,113,0.85)}
+    .q.bad .feedback{display:block; color: rgba(255,92,122,0.85)}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Тест: вставь пропущенное слово</h1>
+      <p>Выбери <span class="mono">what / where / when / how / who</span>. Используется только <b>to be</b> (Present Simple).</p>
+    </header>
+
+    <div class="card">
+      <form id="quiz" autocomplete="off">
+        <div id="questions"></div>
+
+        <div class="actions">
+          <button class="primary" type="submit">Проверить</button>
+          <button type="button" id="resetBtn">Сбросить</button>
+          <button type="button" id="showBtn">Показать правильные ответы</button>
+          <span class="badge" id="progress">0/12</span>
+        </div>
+
+        <div class="result" id="result" aria-live="polite">
+          Заполни все вопросы и нажми «Проверить».
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Варианты ровно: what/where/when/how/who (как просили)
+    const OPTIONS = ["", "what", "where", "when", "how", "who"];
+
+    const DATA = [
+      { suffix: "is your name?",                 answer: "what"  },
+      { suffix: "are you from?",                 answer: "where" },
+      { suffix: "is your birthday?",             answer: "when"  },
+      { suffix: "is your English teacher?",      answer: "who"   },
+      { suffix: "many students are in your class?", answer: "how" },
+      { suffix: "much is this coffee?",          answer: "how"   },
+      { suffix: "old are you?",                  answer: "how"   },
+      { suffix: "is your bag now?",              answer: "where" },
+      { suffix: "is your phone number?",         answer: "what"  },
+      { suffix: "many chairs are in the room?",  answer: "how"   },
+      { suffix: "much is the ticket?",           answer: "how"   },
+      { suffix: "is the lesson?",                answer: "when"  },
+    ];
+
+    const elQuestions = document.getElementById("questions");
+    const elResult = document.getElementById("result");
+    const elProgress = document.getElementById("progress");
+    const form = document.getElementById("quiz");
+
+    function build() {
+      elQuestions.innerHTML = "";
+      DATA.forEach((q, i) => {
+        const row = document.createElement("div");
+        row.className = "q";
+        row.dataset.index = i;
+
+        const num = document.createElement("div");
+        num.className = "num";
+        num.textContent = (i + 1) + ")";
+
+        const text = document.createElement("div");
+        text.className = "text";
+
+        const sel = document.createElement("select");
+        sel.name = "q" + i;
+        sel.setAttribute("aria-label", `Вопрос ${i+1}`);
+        OPTIONS.forEach(opt => {
+          const o = document.createElement("option");
+          o.value = opt;
+          o.textContent = opt === "" ? "— выбери —" : opt;
+          sel.appendChild(o);
+        });
+
+        sel.addEventListener("change", updateProgress);
+
+        const suffix = document.createElement("span");
+        suffix.className = "suffix";
+        suffix.textContent = q.suffix;
+
+        const feedback = document.createElement("div");
+        feedback.className = "feedback";
+        feedback.innerHTML = `Правильный ответ: <span class="mono">${q.answer}</span>`;
+
+        text.appendChild(sel);
+        text.appendChild(suffix);
+        text.appendChild(feedback);
+
+        row.appendChild(num);
+        row.appendChild(text);
+        elQuestions.appendChild(row);
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const selects = [...elQuestions.querySelectorAll("select")];
+      const filled = selects.filter(s => s.value.trim() !== "").length;
+      elProgress.textContent = `${filled}/${DATA.length}`;
+    }
+
+    function grade({ reveal = true } = {}) {
+      const rows = [...elQuestions.querySelectorAll(".q")];
+      let score = 0;
+      let filled = 0;
+
+      rows.forEach((row, i) => {
+        const sel = row.querySelector("select");
+        const val = sel.value.trim().toLowerCase();
+        const ok = (val === DATA[i].answer);
+
+        row.classList.remove("ok", "bad");
+
+        if (val !== "") filled++;
+
+        if (reveal) {
+          if (val === "") {
+            row.classList.add("bad");
+          } else if (ok) {
+            row.classList.add("ok");
+            score++;
+          } else {
+            row.classList.add("bad");
+          }
+        } else {
+          // без подсветки (если нужно)
+          if (val !== "" && ok) score++;
+        }
+      });
+
+      return { score, filled };
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const { score, filled } = grade({ reveal: true });
+
+      if (filled < DATA.length) {
+        elResult.innerHTML = `Заполнено: <b>${filled}/${DATA.length}</b>. Заполни все вопросы.`;
+        elResult.style.borderColor = "rgba(255,204,102,0.55)";
+        return;
+      }
+
+      elResult.innerHTML = `Результат: <b>${score}/${DATA.length}</b>.`;
+      elResult.style.borderColor = score === DATA.length
+        ? "rgba(46,204,113,0.55)"
+        : "rgba(106,166,255,0.55)";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      [...elQuestions.querySelectorAll("select")].forEach(s => s.value = "");
+      [...elQuestions.querySelectorAll(".q")].forEach(r => r.classList.remove("ok","bad"));
+      elResult.textContent = "Заполни все вопросы и нажми «Проверить».";
+      elResult.style.borderColor = "var(--line)";
+      updateProgress();
+    });
+
+    document.getElementById("showBtn").addEventListener("click", () => {
+      // Показываем правильные ответы и подсветку независимо от заполнения
+      const rows = [...elQuestions.querySelectorAll(".q")];
+      rows.forEach((row, i) => {
+        const sel = row.querySelector("select");
+        if (!sel.value) sel.value = DATA[i].answer; // подставим, если пусто
+      });
+      const { score } = grade({ reveal: true });
+      elResult.innerHTML = `Показаны ответы. Текущий результат: <b>${score}/${DATA.length}</b>.`;
+      elResult.style.borderColor = "rgba(106,166,255,0.55)";
+      updateProgress();
+    });
+
+    build();
+  </script>
+</body>
+</html>
